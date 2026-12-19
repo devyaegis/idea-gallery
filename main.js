@@ -39,6 +39,11 @@ const toTags = (t) => (!t ? [] : (Array.isArray(t) ? t : String(t).split(/[,\s]+
 const join = (dir, name) => normalizePath(dir && dir !== '/' ? `${dir}/${name}` : name);
 const parentPath = (p) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
 const isUrl = (s) => /^https?:\/\/\S+$/i.test((s || '').trim());
+// Stricter check for typed links: a real http(s) URL with a host.
+function validUrl(s) {
+  try { const u = new URL((s || '').trim()); return /^https?:$/.test(u.protocol) && (u.hostname.includes('.') || u.hostname === 'localhost'); } catch { return false; }
+}
+const BAD_URL_MSG = 'Use a full web link starting with https://. This source isn’t saved yet.';
 const plainLinks = (t) => (t || '').replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (m, a, b) => b || a.split('/').pop());
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const sanitize = (s) => s.replace(/[\\/:*?"<>|#^[\]]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120) || 'image';
@@ -114,7 +119,8 @@ function tilt(seed, max = 0.9) { return ((rng(String(seed) + 't')() - 0.5) * 2 *
 // Shortest-column masonry (same algorithm as the standalone app).
 function layoutMasonry(container, items, colWidth, gap, force) {
   const width = container.clientWidth || 800;
-  const cols = Math.max(1, Math.floor((width + gap) / (colWidth + gap)));
+  // Narrow panes (phones, sidebars) keep two columns instead of one tall strip.
+  const cols = Math.max(width >= 240 && width < 600 ? 2 : 1, Math.floor((width + gap) / (colWidth + gap)));
   const key = `${cols}|${colWidth}|${items.map((i) => i.key + ':' + i.aspect.toFixed(3)).join('|')}`;
   if (!force && container._inspoKey === key) return;
   container._inspoKey = key;
@@ -455,9 +461,21 @@ class Board extends Component {
     for (const it of vis) this.tileFor(it);
     this.countEl.setText(this.items.length ? `${vis.length}${vis.length !== this.items.length ? ` / ${this.items.length}` : ''}` : '');
     this.emptyEl.toggle(!vis.length);
-    this.emptyEl.setText(this.items.length
-      ? 'Nothing matches.'
-      : 'Drop images here, paste an image or a link, or use the + button.');
+    this.emptyEl.empty();
+    if (this.items.length) {
+      this.emptyEl.createDiv({ cls: 'inspo-empty-title', text: this.query ? `Nothing matches “${this.query}”` : 'Nothing matches' });
+      if (this.query) {
+        const clear = this.emptyEl.createEl('button', { cls: 'inspo-empty-btn', text: 'Clear search' });
+        clear.onclick = () => { this.searchEl.value = ''; this.query = ''; this.render(); this.searchEl.focus(); };
+      }
+    } else {
+      this.emptyEl.createDiv({ cls: 'inspo-empty-title', text: 'Drop your ideas here' });
+      this.emptyEl.createDiv({ cls: 'inspo-empty-text', text: 'Drop or paste an image or a link anywhere on this board, or start here.' });
+      const add = this.emptyEl.createEl('button', { cls: 'mod-cta inspo-empty-btn', text: 'Add images' });
+      add.onclick = () => this.fileInput.click();
+      const link = this.emptyEl.createEl('button', { cls: 'inspo-empty-btn', text: 'Add from a link' });
+      link.onclick = () => this.promptUrl();
+    }
     this.layout(true);
   }
 
@@ -482,6 +500,7 @@ class Board extends Component {
     if (!t) {
       t = createDiv({ cls: 'inspo-tile' });
       t.tabIndex = 0;
+      t.setAttr('role', 'button');
       t.draggable = true;
       const ph = t.createDiv({ cls: 'inspo-ph' });
       ph.createEl('img', { attr: { loading: 'lazy', decoding: 'async', draggable: 'false' } });
@@ -500,7 +519,7 @@ class Board extends Component {
         if (mod) this.plugin.openNote(cur.file, mod);
         else this.openModal(cur);
       });
-      t.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); t.click(); } });
+      t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } });
       t.addEventListener('contextmenu', (e) => { const cur = this.byPath.get(t.dataset.path); if (cur) this.tileMenu(e, cur); });
       t.addEventListener('mouseover', (e) => {
         const cur = this.byPath.get(t.dataset.path);
@@ -544,6 +563,7 @@ class Board extends Component {
     const img = t.querySelector('img');
     if (img.getAttribute('src') !== it.src) img.src = it.src;
     img.alt = it.description || it.file.basename;
+    t.setAttr('aria-label', `${plainLinks(it.description) || it.file.basename}${it.tags?.length ? `. Tags: ${it.tags.join(', ')}` : ''}. Open details`);
     img.style.aspectRatio = `1 / ${this.aspects.get(path) || 1}`;
     t.querySelectorAll('.inspo-d').forEach((e) => e.setText(plainLinks(it.description)));
     t.querySelectorAll('.inspo-h').forEach((e) => e.setText(it.source ? `↗ ${host(it.source)}` : ''));
@@ -587,10 +607,7 @@ class Board extends Component {
   }
 
   promptUrl() {
-    new PromptModal(this.app, 'Add from a web link', 'Image URL, or a page link (its preview image is used)', (url) => {
-      if (isUrl(url)) this.addUrl(url.trim());
-      else new Notice('That is not a web link');
-    }).open();
+    new PromptModal(this.app, 'Add from a web link', 'Image URL, or a page link (its preview image is used)', (url) => this.addUrl(url.trim())).open();
   }
 
   async pasteFromClipboard() {
@@ -751,13 +768,17 @@ class InspoModal extends Modal {
     // source
     const srcField = this.field(side, 'Source');
     const srcRow = srcField.createDiv({ cls: 'inspo-row' });
-    this.sourceEl = srcRow.createEl('input', { type: 'url', attr: { placeholder: 'Paste the reference link…' } });
+    this.sourceEl = srcRow.createEl('input', { type: 'url', attr: { placeholder: 'https://… where you found it', 'aria-label': 'Source', 'aria-describedby': 'inspo-source-err' } });
     this.sourceEl.value = it.source;
     const openBtn = srcRow.createEl('button', { attr: { 'aria-label': 'Open source' } });
     setIcon(openBtn, 'external-link');
-    const syncOpen = () => { openBtn.disabled = !isUrl(this.sourceEl.value); };
+    this.sourceErr = srcField.createDiv({ cls: 'inspo-field-msg', attr: { id: 'inspo-source-err', 'aria-live': 'polite' } });
+    const syncOpen = () => {
+      openBtn.disabled = !validUrl(this.sourceEl.value);
+      if (this.sourceOk()) this.setSourceError('');
+    };
     syncOpen();
-    openBtn.onclick = () => isUrl(this.sourceEl.value) && window.open(this.sourceEl.value.trim());
+    openBtn.onclick = () => validUrl(this.sourceEl.value) && window.open(this.sourceEl.value.trim());
     this.watch(this.sourceEl, 'source', syncOpen);
 
     // description
@@ -858,10 +879,30 @@ class InspoModal extends Modal {
     });
   }
 
+  sourceOk() {
+    const v = this.sourceEl?.value.trim();
+    return !v || validUrl(v);
+  }
+
+  setSourceError(msg) {
+    if (!this.sourceErr) return;
+    this.sourceErr.setText(msg);
+    if (msg) this.sourceEl.setAttr('aria-invalid', 'true');
+    else this.sourceEl.removeAttribute('aria-invalid');
+  }
+
   async flush() {
     clearTimeout(this.timer);
     const it = this.item;
     if (!it || !Object.keys(this.dirty).length) return;
+    let held = false;
+    if (this.dirty.source && !this.sourceOk()) {
+      // Keep the last valid source in the note; the field keeps the text so it can be fixed.
+      delete this.dirty.source;
+      held = true;
+      this.setSourceError(BAD_URL_MSG);
+      if (!Object.keys(this.dirty).length) { this.statusEl.setText('Source not saved'); return; }
+    }
     const d = this.dirty;
     this.dirty = {};
     const changes = {};
@@ -873,7 +914,7 @@ class InspoModal extends Modal {
       if (d.body) await this.plugin.setBody(it.file, this.bodyEl.value);
       Object.assign(it, changes);
       it.note = this.plugin.findNote(it.file) || it.note;
-      if (this.item === it) this.statusEl.setText('Saved');
+      if (this.item === it) this.statusEl.setText(held ? 'Saved, except the source' : 'Saved');
     } catch (err) {
       this.statusEl?.setText('Save failed');
       new Notice(`Idea Gallery: ${err.message}`);
@@ -890,9 +931,26 @@ class PromptModal extends Modal {
   }
   onOpen() {
     this.titleEl.setText(this.titleText);
-    const input = this.contentEl.createEl('input', { type: 'text', cls: 'inspo-prompt', attr: { placeholder: this.placeholder } });
+    const input = this.contentEl.createEl('input', { type: 'url', cls: 'inspo-prompt', attr: { placeholder: this.placeholder, 'aria-label': this.titleText, 'aria-describedby': 'inspo-prompt-err' } });
+    const err = this.contentEl.createDiv({ cls: 'inspo-field-msg', attr: { id: 'inspo-prompt-err', 'aria-live': 'polite' } });
+    const actions = this.contentEl.createDiv({ cls: 'modal-button-container' });
+    actions.createEl('button', { text: 'Cancel' }).onclick = () => this.close();
+    const ok = actions.createEl('button', { cls: 'mod-cta', text: 'Add image' });
+    const submit = () => {
+      const v = input.value.trim();
+      if (!validUrl(v)) {
+        err.setText(v ? 'That doesn’t look like a web link. Use a full address starting with https://' : 'Paste a link first.');
+        input.setAttr('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      this.close();
+      this.onSubmit(v);
+    };
+    ok.onclick = submit;
+    input.addEventListener('input', () => { err.setText(''); input.removeAttribute('aria-invalid'); });
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); const v = input.value; this.close(); this.onSubmit(v); }
+      if (e.key === 'Enter') { e.preventDefault(); submit(); }
     });
     navigator.clipboard?.readText?.().then((t) => { if (isUrl(t) && !input.value) { input.value = t.trim(); input.select(); } }).catch(() => {});
     setTimeout(() => input.focus(), 10);

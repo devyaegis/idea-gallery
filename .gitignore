@@ -15,3 +15,6 @@ data.json
 # Board layout files written when testing against a folder inside the repo
 .idea-gallery.json
 .inspo.json
+
+# Python environment made by install-app.ps1
+.venv/

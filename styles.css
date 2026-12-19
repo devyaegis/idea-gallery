@@ -57,7 +57,7 @@
 .inspo-board.is-sketch, .inspo-modal.is-sketch {
   --inspo-hand: "Excalifont", "Virgil", "InspoVirgil", "Segoe Print", "Bradley Hand", cursive;
   --inspo-stroke: var(--text-normal);
-  --inspo-violet: #6965db;
+  --inspo-violet: #4a46b8;
   --inspo-violet-soft: #e0dfff;
   --inspo-dot: var(--background-modifier-border);
 }
@@ -80,9 +80,9 @@
 .inspo-board.is-sketch .inspo-tile:focus-visible .inspo-frame path { stroke: var(--inspo-violet); stroke-width: 2.2; opacity: 1; }
 .inspo-board.is-sketch .inspo-tile.has-cap .inspo-note {
   display: flex; flex-direction: column; gap: 1px; padding: 9px 4px 0;
-  font-family: var(--inspo-hand); font-size: 16.5px; line-height: 1.38; color: var(--text-normal);
+  font-family: var(--inspo-hand); font-size: 16px; line-height: 1.4; color: var(--text-normal);
 }
-.inspo-board.is-sketch .inspo-note .inspo-h { font-size: 13px; color: var(--inspo-violet); opacity: 1; }
+.inspo-board.is-sketch .inspo-note .inspo-h { font-size: 14px; color: var(--inspo-violet); opacity: 1; }
 .inspo-board.is-sketch .inspo-title { font-family: var(--inspo-hand); font-weight: 400; font-size: 22px; }
 .inspo-board.is-sketch /* drag to rearrange */
 .inspo-tile.is-dragging { opacity: 0.35; }
@@ -172,4 +172,23 @@
   .inspo-modal-side { border-left: 0; border-top: 1px solid var(--background-modifier-border); padding-top: var(--size-4-4); }
   .inspo-toolbar { padding: var(--size-4-2); }
   .inspo-grid { padding: var(--size-4-2); }
+}
+
+/* inline validation, empty states */
+.inspo-field-msg { color: var(--text-error); font-size: var(--font-ui-smaller); }
+.inspo-field-msg:empty { display: none; }
+.inspo-field input[aria-invalid="true"], .inspo-prompt[aria-invalid="true"] { border-color: var(--text-error); }
+.inspo-prompt + .inspo-field-msg { margin-top: var(--size-4-2); }
+.inspo-empty { display: flex; flex-direction: column; align-items: center; gap: var(--size-4-2); }
+.inspo-empty-title { font-size: 22px; color: var(--text-normal); }
+.inspo-empty-text { font-family: var(--font-interface); font-size: var(--font-ui-small); color: var(--text-muted); max-width: 40ch; }
+.inspo-empty-btn { font-family: var(--font-interface); margin-top: var(--size-4-1); }
+.inspo-board:not(.is-sketch) .inspo-empty { font-family: var(--font-interface); }
+.inspo-tile:focus-visible { outline: 2px solid var(--inspo-violet, var(--interactive-accent)); outline-offset: 3px; }
+.inspo-board.is-sketch .inspo-tile:focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .inspo-board *, .inspo-modal * { transition: none !important; animation: none !important; }
+  .inspo-board .inspo-tile:hover, .inspo-board .inspo-tile:focus-visible { transform: none; }
+  .inspo-board.is-sketch .inspo-tile:hover, .inspo-board.is-sketch .inspo-tile:focus-visible { transform: rotate(var(--inspo-tilt, 0deg)); }
 }

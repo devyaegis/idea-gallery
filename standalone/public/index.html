@@ -2,77 +2,142 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Idea Gallery</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='11' height='15' rx='2' fill='%235b57d1'/%3E%3Crect x='18' y='3' width='11' height='9' rx='2' fill='%231e1e1e'/%3E%3Crect x='3' y='21' width='11' height='8' rx='2' fill='%231e1e1e'/%3E%3Crect x='18' y='15' width='11' height='14' rx='2' fill='%235b57d1'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header class="bar">
-    <select id="board" title="Board (sub-folder)"></select>
-    <input id="search" type="search" placeholder="Search descriptions, tags, notes…  ( / )">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6M12 17.2v.1"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="bar" id="bar">
+    <select id="board" aria-label="Board"></select>
+    <label class="search">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search" type="search" placeholder="Search descriptions, tags, notes" aria-label="Search this board" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+    </label>
     <div class="spacer"></div>
-    <select id="sort" title="Sort">
-      <option value="manual">My order (drag)</option>
-      <option value="newest">Newest first</option>
-      <option value="oldest">Oldest first</option>
-      <option value="name">By name</option>
-      <option value="shuffle">Shuffle</option>
-    </select>
-    <button id="style" title="Toggle hand-drawn / clean style">✎ Sketch</button>
-    <input id="size" type="range" min="140" max="480" step="10" title="Tile size">
-    <button id="addLink" title="Add from a web link (or just paste one anywhere)">＋ Link</button>
-    <label class="btn primary" title="Add image files (or drop / paste them anywhere)">＋ Images<input id="files" type="file" accept="image/*" multiple hidden></label>
-    <button id="helpBtn" class="icon-btn" title="Shortcuts (?)">?</button>
+    <div class="tools" id="tools">
+      <label class="field-inline"><span class="tools-label">Sort</span>
+        <select id="sort" aria-label="Sort">
+          <option value="manual">My order (drag)</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">By name</option>
+          <option value="shuffle">Shuffle</option>
+        </select>
+      </label>
+      <button id="style" class="ghost" aria-pressed="true" aria-keyshortcuts="S" title="Hand-drawn or clean style (S)"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg><span>Sketch</span></button>
+      <label class="field-inline"><span class="tools-label">Size</span>
+        <input id="size" type="range" min="120" max="520" step="10" aria-label="Tile size">
+      </label>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="addLink" class="ghost" aria-haspopup="dialog" aria-controls="linkPop" aria-keyshortcuts="L" title="Add from a web link (L), or paste one anywhere"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>Link</span></button>
+      <button id="helpBtn" class="ghost icon-only" aria-label="Keyboard shortcuts" aria-keyshortcuts="?" title="Shortcuts (?)"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span class="tools-text">Shortcuts</span></button>
+    </div>
+    <label class="btn primary" title="Add image files (I), or drop or paste them anywhere"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Images</span><input id="files" type="file" accept="image/*" multiple class="sr-only" aria-keyshortcuts="I"></label>
+    <button id="moreBtn" class="ghost icon-only more" aria-label="More options" aria-expanded="false" aria-controls="tools"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button>
+
+    <form id="linkPop" class="pop" role="dialog" aria-labelledby="linkTitle" hidden novalidate>
+      <h2 id="linkTitle" class="pop-title">Add from a link</h2>
+      <p class="pop-hint" id="linkHint">An image address, or a page link: its preview image is used and the link is kept as the source.</p>
+      <input id="linkUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://" aria-describedby="linkHint linkErr">
+      <p id="linkErr" class="field-msg" aria-live="polite"></p>
+      <div class="pop-actions">
+        <button type="button" id="linkCancel" class="ghost">Cancel</button>
+        <button type="submit" id="linkAdd" class="primary">Add image</button>
+      </div>
+    </form>
   </header>
 
-  <main id="grid" class="masonry" aria-live="polite"></main>
-  <div id="empty" class="empty" hidden><p class="hand big">Drop your ideas here</p><p class="hand">paste an image or a link, or use ＋ Images</p></div>
-  <div id="drop" class="drop" hidden><div class="hand big">Drop to add to this board</div></div>
-  <div id="toast" class="toast" hidden></div>
-  <div id="help" class="help" hidden>
-    <div class="help-card">
-      <h2 class="hand">Shortcuts</h2>
-      <dl>
-        <dt>Paste / drop</dt><dd>image, file or web link: anywhere on the board</dd>
-        <dt>Drag a tile</dt><dd>rearrange (switches to <em>My order</em>)</dd>
-        <dt>Ctrl/⌘ + scroll, pinch</dt><dd>zoom tiles</dd>
-        <dt><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></dt><dd>zoom in / out / reset</dd>
-        <dt><kbd>/</kbd></dt><dd>search</dd>
-        <dt>Arrows, <kbd>Enter</kbd></dt><dd>move between tiles, open</dd>
-        <dt><kbd>←</kbd> <kbd>→</kbd> in viewer</dt><dd>previous / next</dd>
-        <dt><kbd>L</kbd> / <kbd>I</kbd></dt><dd>add from link / add image files</dd>
-        <dt><kbd>M</kbd> / <kbd>R</kbd></dt><dd>my order / shuffle</dd>
-        <dt><kbd>S</kbd></dt><dd>sketch ↔ clean style</dd>
-        <dt><kbd>Ctrl/⌘ Enter</kbd>, <kbd>Esc</kbd></dt><dd>close viewer (auto-saves)</dd>
-      </dl>
+  <nav id="tags" class="tags" aria-label="Filter by tag" hidden></nav>
+
+  <main id="grid" class="masonry" aria-label="Board"></main>
+  <div id="nomatch" class="empty" hidden>
+    <p class="hand big" id="nomatchTitle">Nothing matches</p>
+    <p class="empty-text">Try fewer words, or search a tag with #.</p>
+    <button id="clearSearch" class="secondary">Clear search</button>
+  </div>
+  <div id="empty" class="empty" hidden>
+    <p class="hand big">Drop your ideas here</p>
+    <p class="empty-text">Drag image files onto this page, paste an image or a link anywhere, or start here.</p>
+    <div class="empty-actions">
+      <button id="emptyAdd" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add images</button>
+      <button id="emptyLink" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Add from a link</button>
     </div>
   </div>
+  <div id="drop" class="drop" hidden><div class="hand big">Drop to add to this board</div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <dialog id="viewer" class="viewer">
-    <div class="viewer-img"><div class="viewer-frame"><img id="vImg" alt=""></div></div>
+  <dialog id="help" class="help" aria-labelledby="helpTitle">
+    <div class="help-head">
+      <h2 class="hand" id="helpTitle">Shortcuts</h2>
+      <button class="ghost icon-only" id="helpClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <dl>
+      <dt>Paste / drop</dt><dd>image, file or web link: anywhere on the board</dd>
+      <dt>Drag a tile</dt><dd>rearrange (switches to <em>My order</em>)</dd>
+      <dt>Ctrl/⌘ + scroll, pinch</dt><dd>zoom tiles</dd>
+      <dt><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></dt><dd>zoom in / out / reset</dd>
+      <dt><kbd>/</kbd></dt><dd>search</dd>
+      <dt>Arrows, <kbd>Enter</kbd></dt><dd>move between tiles, open</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd> in viewer</dt><dd>previous / next</dd>
+      <dt><kbd>L</kbd> / <kbd>I</kbd></dt><dd>add from link / add image files</dd>
+      <dt><kbd>M</kbd> / <kbd>R</kbd></dt><dd>my order / shuffle</dd>
+      <dt><kbd>S</kbd></dt><dd>sketch ↔ clean style</dd>
+      <dt><kbd>Ctrl/⌘ Enter</kbd>, <kbd>Esc</kbd></dt><dd>close viewer (auto-saves)</dd>
+    </dl>
+  </dialog>
+
+  <dialog id="viewer" class="viewer" aria-labelledby="vName">
+    <div class="viewer-img">
+      <div class="viewer-frame"><img id="vImg" alt=""></div>
+      <button id="vPrev" class="nav prev" aria-label="Previous image" title="Previous (←)"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+      <button id="vNext" class="nav next" aria-label="Next image" title="Next (→)"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+    </div>
     <aside class="viewer-side">
       <div class="viewer-head">
-        <span id="vName" class="muted"></span>
-        <span id="vStatus" class="muted status"></span>
-        <button id="vClose" class="icon" title="Close (Esc)">✕</button>
+        <h2 id="vName"></h2>
+        <span id="vStatus" class="status" role="status" aria-live="polite"></span>
+        <button id="vClose" class="ghost icon-only" aria-label="Close and save" title="Close (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
-      <label>Source
-        <div class="row"><input id="vSource" type="url" placeholder="Paste the reference link…"><a id="vOpen" class="icon" target="_blank" rel="noopener" title="Open source">↗</a></div>
-      </label>
-      <label>Description
+      <div class="field">
+        <label for="vSource">Source</label>
+        <div class="row">
+          <input id="vSource" type="url" inputmode="url" placeholder="https://… where you found it" aria-describedby="vSourceErr">
+          <a id="vOpen" class="icon-link" target="_blank" rel="noopener" aria-label="Open source in a new tab" title="Open source"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
+        <p id="vSourceErr" class="field-msg" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="vDesc">Description</label>
         <textarea id="vDesc" rows="3" placeholder="Why does this one belong here?"></textarea>
-      </label>
-      <label>Tags
-        <input id="vTags" placeholder="comma, separated">
-      </label>
-      <label class="grow">Notes <span class="muted">— markdown, [[wikilinks]] work in Obsidian</span>
-        <textarea id="vBody" placeholder="Longer notes…"></textarea>
-      </label>
-      <div class="viewer-foot muted">
-        <button id="vPrev" title="Previous (←)">←</button>
-        <button id="vNext" title="Next (→)">→</button>
-        <span id="vNote"></span>
       </div>
+      <div class="field">
+        <label for="vTags">Tags</label>
+        <input id="vTags" placeholder="comma, separated" aria-describedby="vTagsHint">
+        <div id="vTagChips" class="chips" aria-label="Show images with this tag"></div>
+        <p id="vTagsHint" class="sr-only">Separate tags with commas. Select a tag below to filter the board by it.</p>
+      </div>
+      <div class="field grow">
+        <label for="vBody">Notes <span class="label-hint">Markdown; [[wikilinks]] work in Obsidian</span></label>
+        <textarea id="vBody" placeholder="Longer notes…"></textarea>
+      </div>
+      <p class="viewer-foot" id="vNote"></p>
     </aside>
   </dialog>
 

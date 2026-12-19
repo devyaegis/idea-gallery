@@ -65,13 +65,15 @@ async function listBoards() {
     try { entries = await fsp.readdir(dir, { withFileTypes: true }); } catch { return; }
     const count = entries.filter((e) => e.isFile() && isImage(e.name)).length;
     const rel = toPosix(path.relative(root, dir));
-    if (count || rel === '') boards.push({ path: rel, name: rel === '' ? path.basename(root) : rel, count });
+    if (count) boards.push({ path: rel, name: rel === '' ? path.basename(root) : rel, count });
     if (depth > 6) return;
     for (const e of entries) {
       if (e.isDirectory() && !e.name.startsWith('.') && !SKIP_DIRS.has(e.name)) await walk(path.join(dir, e.name), depth + 1);
     }
   }
   await walk(root, 0);
+  // The root folder is only a board when it holds images itself, or when there is nothing else yet.
+  if (!boards.length) boards.push({ path: '', name: path.basename(root), count: 0 });
   return boards.sort((a, b) => a.path.localeCompare(b.path));
 }
 

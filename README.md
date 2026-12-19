@@ -129,6 +129,21 @@ This opens `http://localhost:4567`. Every sub-folder that contains images become
 
 The server listens on `127.0.0.1` only and refuses requests from other sites. Point it at a folder inside your vault and the app and the plugin stay in sync, since both work on the same files.
 
+### Run as an app
+
+Idea Gallery can run in its own window, with its own icon and taskbar button, instead of a browser tab. It starts
+the server for you on a free port and stops it when you close the window. It opens the folder you used last;
+**Ctrl+O** opens another. Only one window runs at a time: opening it again brings it forward.
+
+```bash
+bash install-app.sh              # Linux (KDE, GNOME): app menu entry + `idea-gallery` command; installs PySide6 and Qt WebEngine with pacman if missing
+./idea-gallery.sh ~/Pictures/Moodboards   # or start it directly
+```
+
+On Windows, run `powershell -ExecutionPolicy Bypass -File install-app.ps1` to add **Idea Gallery** to the Start
+menu (it sets up a private `.venv` with PySide6), or double-click `idea-gallery.bat`. Remove with `--remove` /
+`-Remove`. Shortcuts in the window: Ctrl+O open folder, F5 reload, Alt+Left / Alt+Right back and forward.
+
 ### Keyboard shortcuts
 
 Press `?` on a board to see them.
@@ -164,6 +179,7 @@ manifest.json           Obsidian plugin manifest
 standalone/server.js    Local HTTP server and file API
 standalone/notes.js     Frontmatter read/write that preserves unknown keys
 standalone/public/      Browser front end (masonry layout, sketch frames, viewer)
+app/                    Desktop window (PySide6) around the standalone app, and its icon
 test/                   Unit tests
 ```
 
