@@ -1,0 +1,50 @@
+# Push a tag that equals the version in manifest.json (e.g. 0.1.0, no "v")
+# and this publishes a GitHub release with the three files Obsidian needs.
+name: Release Obsidian plugin
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches manifest version
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          version=$(node -p "require('./manifest.json').version")
+          if [ "$tag" != "$version" ]; then
+            echo "Tag $tag does not match manifest.json version $version"; exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check and test
+        run: |
+          npm run check
+          npm test
+
+      - name: Zip for manual install
+        run: |
+          mkdir idea-gallery
+          cp main.js manifest.json styles.css idea-gallery/
+          zip -r idea-gallery.zip idea-gallery
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          gh release create "$tag" \
+            --title "$tag" \
+            --generate-notes \
+            main.js manifest.json styles.css idea-gallery.zip

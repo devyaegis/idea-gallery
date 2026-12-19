@@ -1,0 +1,28 @@
+{
+  "name": "idea-gallery",
+  "version": "0.1.0",
+  "description": "Pinterest-style mood boards from folders of images: an Obsidian plugin plus a standalone local app.",
+  "author": "Gabriel Cascolan",
+  "homepage": "https://github.com/devyaegis/idea-gallery#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devyaegis/idea-gallery.git"
+  },
+  "bugs": {
+    "url": "https://github.com/devyaegis/idea-gallery/issues"
+  },
+  "license": "MIT",
+  "bin": {
+    "idea-gallery": "standalone/server.js"
+  },
+  "scripts": {
+    "start": "node standalone/server.js",
+    "test": "node --test",
+    "check": "node --check main.js && node --check standalone/server.js && node --check standalone/notes.js && node --check standalone/public/app.js && node --check standalone/public/masonry.js && node --check standalone/public/sketch.js",
+    "version": "node scripts/version-bump.mjs && git add manifest.json versions.json"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

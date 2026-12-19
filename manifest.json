@@ -1,0 +1,10 @@
+{
+  "id": "idea-gallery",
+  "name": "Idea Gallery",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Pinterest-style mood boards from any folder of images, with a source link, description and linked note for every image.",
+  "author": "Gabriel Cascolan",
+  "authorUrl": "https://github.com/devyaegis",
+  "isDesktopOnly": false
+}

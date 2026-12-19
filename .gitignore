@@ -1,0 +1,17 @@
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Release artifacts
+*.zip
+
+# Obsidian plugin settings saved when the repo is used as a vault plugin folder
+data.json
+
+# Board layout files written when testing against a folder inside the repo
+.idea-gallery.json
+.inspo.json

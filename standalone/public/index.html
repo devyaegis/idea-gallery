@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idea Gallery</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <select id="board" title="Board (sub-folder)"></select>
+    <input id="search" type="search" placeholder="Search descriptions, tags, notes…  ( / )">
+    <div class="spacer"></div>
+    <select id="sort" title="Sort">
+      <option value="manual">My order (drag)</option>
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="name">By name</option>
+      <option value="shuffle">Shuffle</option>
+    </select>
+    <button id="style" title="Toggle hand-drawn / clean style">✎ Sketch</button>
+    <input id="size" type="range" min="140" max="480" step="10" title="Tile size">
+    <button id="addLink" title="Add from a web link (or just paste one anywhere)">＋ Link</button>
+    <label class="btn primary" title="Add image files (or drop / paste them anywhere)">＋ Images<input id="files" type="file" accept="image/*" multiple hidden></label>
+    <button id="helpBtn" class="icon-btn" title="Shortcuts (?)">?</button>
+  </header>
+
+  <main id="grid" class="masonry" aria-live="polite"></main>
+  <div id="empty" class="empty" hidden><p class="hand big">Drop your ideas here</p><p class="hand">paste an image or a link, or use ＋ Images</p></div>
+  <div id="drop" class="drop" hidden><div class="hand big">Drop to add to this board</div></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="help" class="help" hidden>
+    <div class="help-card">
+      <h2 class="hand">Shortcuts</h2>
+      <dl>
+        <dt>Paste / drop</dt><dd>image, file or web link: anywhere on the board</dd>
+        <dt>Drag a tile</dt><dd>rearrange (switches to <em>My order</em>)</dd>
+        <dt>Ctrl/⌘ + scroll, pinch</dt><dd>zoom tiles</dd>
+        <dt><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></dt><dd>zoom in / out / reset</dd>
+        <dt><kbd>/</kbd></dt><dd>search</dd>
+        <dt>Arrows, <kbd>Enter</kbd></dt><dd>move between tiles, open</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd> in viewer</dt><dd>previous / next</dd>
+        <dt><kbd>L</kbd> / <kbd>I</kbd></dt><dd>add from link / add image files</dd>
+        <dt><kbd>M</kbd> / <kbd>R</kbd></dt><dd>my order / shuffle</dd>
+        <dt><kbd>S</kbd></dt><dd>sketch ↔ clean style</dd>
+        <dt><kbd>Ctrl/⌘ Enter</kbd>, <kbd>Esc</kbd></dt><dd>close viewer (auto-saves)</dd>
+      </dl>
+    </div>
+  </div>
+
+  <dialog id="viewer" class="viewer">
+    <div class="viewer-img"><div class="viewer-frame"><img id="vImg" alt=""></div></div>
+    <aside class="viewer-side">
+      <div class="viewer-head">
+        <span id="vName" class="muted"></span>
+        <span id="vStatus" class="muted status"></span>
+        <button id="vClose" class="icon" title="Close (Esc)">✕</button>
+      </div>
+      <label>Source
+        <div class="row"><input id="vSource" type="url" placeholder="Paste the reference link…"><a id="vOpen" class="icon" target="_blank" rel="noopener" title="Open source">↗</a></div>
+      </label>
+      <label>Description
+        <textarea id="vDesc" rows="3" placeholder="Why does this one belong here?"></textarea>
+      </label>
+      <label>Tags
+        <input id="vTags" placeholder="comma, separated">
+      </label>
+      <label class="grow">Notes <span class="muted">— markdown, [[wikilinks]] work in Obsidian</span>
+        <textarea id="vBody" placeholder="Longer notes…"></textarea>
+      </label>
+      <div class="viewer-foot muted">
+        <button id="vPrev" title="Previous (←)">←</button>
+        <button id="vNext" title="Next (→)">→</button>
+        <span id="vNote"></span>
+      </div>
+    </aside>
+  </dialog>
+
+  <script src="/sketch.js"></script>
+  <script src="/masonry.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
